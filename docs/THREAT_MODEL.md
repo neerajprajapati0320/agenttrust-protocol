@@ -29,12 +29,16 @@ trust product that overclaims is worse than no product.
 
 ## NOT protected — known limits
 
-1. **Verifier is not a sandbox.** Submitted code runs as the same OS user in
-   a subprocess. It could read local files, use the network, or attack the
-   host. Before verifying untrusted code with real stakes: run verification
-   in a container/VM with no network, read-only filesystem, dropped
-   privileges, and strict CPU/memory quotas. Treat the current verifier as
-   suitable only for code you would run yourself.
+1. **Default verifier backend is not a sandbox.** With the default
+   `subprocess` backend, submitted code runs as the same OS user; it could
+   read local files or use the network. The `docker` backend
+   (`AGENTTRUST_VERIFIER_BACKEND=docker`, image `docker/verifier.Dockerfile`)
+   runs tests in a container with no network, a read-only root filesystem,
+   a non-root user, dropped capabilities, and CPU/memory/pids limits, and
+   is the backend to use for untrusted code. It never silently falls back
+   to subprocess. Even so, a container is not a VM: kernel exploits remain
+   a residual risk, and real-money deployments should evaluate VM-level
+   isolation (e.g. Firecracker) as well.
 2. **Hash chain is tamper-evident, not tamper-proof.** A malicious operator
    controlling the only copy could rebuild the chain and re-sign with keys
    it custodies. Production needs client-side signing (operator never sees

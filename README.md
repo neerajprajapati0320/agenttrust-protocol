@@ -16,6 +16,12 @@ every step.
 ![License MIT](https://img.shields.io/badge/license-MIT-0e7c86)
 ![Status Alpha](https://img.shields.io/badge/status-alpha-0e7c86)
 
+![Tamper demo: one changed field breaks evidence verification](docs/assets/tamper-demo.gif)
+
+*Real output of [`examples/tamper_demo.py`](examples/tamper_demo.py): the
+exported evidence bundle verifies standalone (PASS); change one field and
+the same verification FAILS — the hash chain makes tampering evident.*
+
 > **Honest status — read this first**
 >
 > - This is an **MVP with simulated escrow. No real money moves** through
@@ -27,9 +33,14 @@ every step.
 >   Razorpay Route) that holds the funds. The rail adapters for Razorpay
 >   Route / Stripe Connect / x402 are documented stubs that raise instead
 >   of pretending to move money.
-> - The deterministic verifier runs acceptance tests in a subprocess with a
->   scrubbed environment and resource limits. That is **not a production
->   security sandbox** — see [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
+> - The deterministic verifier has two backends. Default `subprocess`
+>   (scrubbed environment, resource limits) is **not a production security
+>   sandbox**. The `docker` backend
+>   (`AGENTTRUST_VERIFIER_BACKEND=docker`) runs acceptance tests in a
+>   locked-down container: no network, read-only filesystem, non-root,
+>   CPU/memory/pids limits — see [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
+>   Requesting Docker without Docker available raises; it never silently
+>   falls back to the weaker backend.
 > - An LLM judge is **advisory only**. A deterministic rubric decides
 >   disputes, and amounts above a configurable threshold require human
 >   approval before settlement.
@@ -56,6 +67,33 @@ sits on top of them:
 | Payment execution | x402, card networks, UPI/PA rails | Pluggable rail adapters; verification decides *whether* to pay |
 | Agent identity & reputation | ERC-8004, Ed25519 keypairs | Identity today, registry integration on the roadmap |
 | **Verified delivery → conditional settlement** | **AgentTrust** | Mandate-locked acceptance tests, deterministic verification, dispute rubric, evidence bundle |
+
+## Compared to
+
+Nearby projects solve adjacent pieces. This table is deliberately fair:
+each of them does something AgentTrust does not, and the last column
+states plainly what AgentTrust itself still lacks. Checked 2026-12-15
+against each project's own docs/repository (sources below).
+
+| | Verified-delivery check before release | Fiat / India rails | Evidence bundle / flight recorder | Dispute handling | Open source |
+| --- | --- | --- | --- | --- | --- |
+| **AgentTrust** (this repo) | Yes — mandate-locked acceptance tests run deterministically; pass releases, fail refunds, partial splits | Design only — simulated escrow today; licensed-partner (Razorpay Route) adapter is a documented stub | Yes — countersigned hash-chained events, standalone-verifiable bundle | Deterministic rubric + advisory LLM judge + human gate | Yes, MIT |
+| [x402-trust](https://github.com/x402-trust/protocol) | No — trust score + escrow; delivery confirmed by buyer, not acceptance-tested | No — USDC on Arc testnet | Partial — on-chain reputation/escrow records, no countersigned evidence bundle found | Yes — dispute + refund path in escrow contract | Repo public; licence unverified |
+| [Arbitova](https://arbitova.com/) | No — buyer confirms delivery or disputes; no acceptance-test verification (an earlier deprecated API had AI delivery checks) | No — USDC on Base (Sepolia live, mainnet pending audit) | Partial — public on-chain verdicts with signed reasoning + evidence hashes | Yes — AI arbiter resolves with a split (2% fee); stronger than ours on real on-chain settlement | Yes, MIT (contract, SDKs, MCP server) |
+| [agentproofs](https://github.com/AdelElo13/agentproofs) | No — proves what an agent did, not whether delivered work passes acceptance tests; no escrow | No — no settlement at all | Yes, strong — Ed25519-signed hash-chained proof log, hash-only privacy, cost attribution | No | Yes, MIT |
+| [DRS](https://github.com/OkeyAmy/DRS) (Delegation Receipt Standard, proposed) | No — verifies authorization before a tool call, explicitly not delivered-work correctness | No — no settlement rails | Yes, strong — signed delegation-receipt chains, revocation, replay protection, optional trusted timestamping | No | Yes, Apache-2.0 |
+
+The gap AgentTrust targets: **deterministic acceptance verification tied
+to escrow release/refund/split, designed for fiat rails through a
+licensed partner**. The honest reverse: Arbitova already settles real
+(testnet) USDC on-chain while AgentTrust's escrow is still simulated,
+and agentproofs/DRS have deeper audit-trail features (external anchoring,
+revocation) that are on our roadmap, not shipped.
+
+Sources: [x402-trust skill/docs](https://mulerun.com/skillshub/@x402-trust/protocol~x402-trust:20260207150300/llm.txt) ·
+[Arbitova](https://arbitova.com/) · [Arbitova on PyPI](https://pypi.org/project/arbitova/) ·
+[agentproofs repo](https://github.com/AdelElo13/agentproofs) ·
+[DRS repo](https://github.com/OkeyAmy/DRS) · [DRS docs](https://okeyamy.github.io/DRS/)
 
 ## Architecture
 

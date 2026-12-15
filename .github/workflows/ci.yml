@@ -21,3 +21,22 @@ jobs:
         run: pytest
       - name: Run demo
         run: python examples/demo.py
+
+  docker-verifier:
+    # Real container run of the Docker verifier backend: correct code
+    # passes, wrong code fails, outbound network is blocked.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Build verifier image
+        run: docker build -f docker/verifier.Dockerfile -t agenttrust-verifier:latest .
+      - name: Verify inside real containers
+        run: python examples/docker_verify_check.py

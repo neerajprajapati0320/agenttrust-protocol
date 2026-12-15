@@ -31,3 +31,7 @@ class IdempotencyConflictError(AgentTrustError):
 
 class RailNotConfiguredError(AgentTrustError):
     """A payment-rail adapter stub was called without a real integration."""
+
+
+class VerifierBackendError(AgentTrustError):
+    """The configured verifier backend is unavailable or misconfigured."""

@@ -8,6 +8,18 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Docker verifier backend (`AGENTTRUST_VERIFIER_BACKEND=docker`): acceptance
+  tests run in a locked-down container — no network, read-only root
+  filesystem, non-root user, CPU/memory/pids limits, read-only mounts.
+  Image: `docker/verifier.Dockerfile`. Requesting Docker without Docker
+  available raises `VerifierBackendError`; fallback to the subprocess
+  backend happens only with explicit `AGENTTRUST_VERIFIER_FALLBACK=subprocess`
+  and a logged warning. A `docker-verifier` CI job builds the image and
+  verifies correct/wrong deliverables plus blocked network in real
+  containers.
+- Standalone evidence-bundle verification (`verify_evidence_bundle`) and
+  a tamper demo (`examples/tamper_demo.py`) with an animated GIF of its
+  real output at the top of the README.
 - Public-repository checklist items: this changelog, `.env.example`, and a
   Tests & CI section with a CI status badge in the README.
 

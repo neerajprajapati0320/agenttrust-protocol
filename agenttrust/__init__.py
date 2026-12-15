@@ -6,6 +6,7 @@ package; real funds must be held by a licensed payment aggregator or bank.
 """
 
 from .canonical import canonical_json, hash_file_bundle, hash_object
+from .evidence import verify_evidence_bundle
 from .dispute import Dispute, RubricCriterion, StubLLMJudge, rubric_score
 from .errors import (
     AgentTrustError,
@@ -16,6 +17,7 @@ from .errors import (
     RailNotConfiguredError,
     SignatureError,
     ValidationError,
+    VerifierBackendError,
 )
 from .identity import AgentIdentity, verify_signature
 from .ledger import SimulatedLedger
@@ -60,6 +62,7 @@ __all__ = [
     "StripeConnectRail",
     "StubLLMJudge",
     "ValidationError",
+    "VerifierBackendError",
     "VerificationResult",
     "X402Rail",
     "canonical_json",
@@ -67,6 +70,7 @@ __all__ = [
     "hash_object",
     "rubric_score",
     "verify_deliverable",
+    "verify_evidence_bundle",
     "verify_signature",
     "__version__",
 ]
