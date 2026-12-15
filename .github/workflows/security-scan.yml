@@ -1,0 +1,29 @@
+name: Security Scan
+
+# Pre-public gate: scans the FULL git history (all branches and tags) for
+# leaked secrets and sensitive data on every push/PR. A failure blocks
+# merging and must block any private -> public conversion until the
+# findings are removed from history or the owner records an explicit
+# security override. See docs/SECURITY_SCAN.md.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  history-secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # full history, all branches and tags
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Scan git history for secrets and sensitive data
+        run: python scripts/security_scan.py
+      - name: Audit dependencies for known vulnerabilities
+        run: |
+          pip install -e . pip-audit
+          pip-audit --skip-editable
