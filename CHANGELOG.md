@@ -8,6 +8,22 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Standards alignment: Agent Audit Trail (IETF draft) record export and
+  AP2-shaped mandate export/import, with exact field mapping and
+  non-claims in docs/STANDARDS.md.
+- API security: `X-API-Key` authentication (`AGENTTRUST_API_KEYS`),
+  per-key/IP rate limiting (HTTP 429), explicit demo-open mode when no
+  keys are configured.
+- Replay protection: mandate nonce store (replayed signed mandate
+  rejected), mandate expiry enforced at funding, duplicate submit
+  rejected. Attack tests cover forged mandate, replay, tampered
+  evidence, unauthenticated API calls, and rate-limit excess.
+- Coverage in CI (pytest-cov, artifact + summary) and hypothesis
+  property-based tests for the deal state machine.
+- Deploy-ready demo configs (`render.yaml`, `fly.toml`, one-click Render
+  button) and a 24-deal benchmark (`scripts/benchmark.py`,
+  docs/BENCHMARK.md).
+
 - Docker verifier backend (`AGENTTRUST_VERIFIER_BACKEND=docker`): acceptance
   tests run in a locked-down container — no network, read-only root
   filesystem, non-root user, CPU/memory/pids limits, read-only mounts.

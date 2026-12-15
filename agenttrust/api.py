@@ -4,6 +4,13 @@ Run locally::
 
     uvicorn agenttrust.api:app --reload
 
+Authentication: set ``AGENTTRUST_API_KEYS`` (comma-separated) and every
+request except ``GET /health`` must carry a matching ``X-API-Key``
+header. With no keys configured the API runs in explicit demo-open mode
+(``/health`` reports ``"auth": "demo-open"``) — never expose that mode
+publicly. ``AGENTTRUST_RATE_LIMIT_PER_MINUTE`` (default 120) caps
+requests per API key / client IP; excess gets HTTP 429.
+
 Demo-mode key handling: ``POST /agents`` generates an Ed25519 identity
 server-side and returns the private key exactly once so the demo flow can
 dual-sign mandates. That is acceptable only for this simulated MVP. A hosted
@@ -14,10 +21,14 @@ client-side and register only their public key.
 from __future__ import annotations
 
 import base64
+import os
+import time
+from collections import defaultdict, deque
 from typing import Optional
 
 from cryptography.hazmat.primitives import serialization
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from .errors import (
@@ -95,10 +106,43 @@ def create_app(service: Optional[AgentTrustService] = None) -> FastAPI:
         ),
     )
     app.state.service = svc
+    api_keys = {
+        k.strip()
+        for k in os.environ.get("AGENTTRUST_API_KEYS", "").split(",")
+        if k.strip()
+    }
+    rate_limit = int(os.environ.get("AGENTTRUST_RATE_LIMIT_PER_MINUTE", "120"))
+    app.state.auth_mode = "api-key" if api_keys else "demo-open"
+    hits: dict[str, deque] = defaultdict(deque)
+
+    @app.middleware("http")
+    async def auth_and_rate_limit(request: Request, call_next):
+        if request.url.path == "/health":
+            return await call_next(request)
+        key = request.headers.get("x-api-key", "")
+        if api_keys and key not in api_keys:
+            return JSONResponse(
+                status_code=401,
+                content={"detail": "missing or invalid X-API-Key"},
+            )
+        identity = key or (request.client.host if request.client else "unknown")
+        now = time.monotonic()
+        window = hits[identity]
+        while window and window[0] <= now - 60:
+            window.popleft()
+        if len(window) >= rate_limit:
+            return JSONResponse(
+                status_code=429,
+                content={"detail": "rate limit exceeded; retry later"},
+                headers={"Retry-After": "60"},
+            )
+        window.append(now)
+        return await call_next(request)
 
     @app.get("/health")
     def health() -> dict:
-        return {"status": "ok", "simulated": True, "version": "0.1.0"}
+        return {"status": "ok", "simulated": True, "version": "0.1.0",
+                "auth": app.state.auth_mode}
 
     @app.post("/agents", status_code=201)
     def create_agent(request: CreateAgentRequest) -> dict:

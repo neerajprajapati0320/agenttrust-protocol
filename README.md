@@ -15,6 +15,7 @@ every step.
 ![Python 3.12](https://img.shields.io/badge/python-3.12-0e7c86)
 ![License MIT](https://img.shields.io/badge/license-MIT-0e7c86)
 ![Status Alpha](https://img.shields.io/badge/status-alpha-0e7c86)
+![Coverage 89%](https://img.shields.io/badge/coverage-89%25-0e7c86)
 
 ![Tamper demo: one changed field breaks evidence verification](docs/assets/tamper-demo.gif)
 
@@ -158,6 +159,19 @@ result = client.verify_deal(deal["deal_id"])           # pass -> release, fail -
 print(result["outcome"], result["state"])
 evidence = client.get_evidence(deal["deal_id"])        # audit bundle
 ```
+
+### Hosted demo (deploy your own, free tier)
+
+No public hosted instance yet — deploying needs the repo owner's own
+hosting account. One click on Render's free tier (simulated escrow only,
+API key auto-generated):
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/neerajprajapati0320/agenttrust-protocol)
+
+Or Fly.io: `fly launch --copy-config && fly deploy` (see `fly.toml`;
+set `AGENTTRUST_API_KEYS` as a secret first). The coverage badge above
+is measured locally and in CI (`pytest --cov=agenttrust`, report uploaded
+as a CI artifact); it is a static badge updated when coverage changes.
 
 ### REST API
 

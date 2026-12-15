@@ -49,7 +49,8 @@ def make_deal(api, buyer, seller, amount_minor=50_000):
 def test_health(api):
     response = api.get("/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "simulated": True, "version": "0.1.0"}
+    assert response.json() == {"status": "ok", "simulated": True,
+                               "version": "0.1.0", "auth": "demo-open"}
 
 
 def test_full_flow_release(api):

@@ -1,0 +1,14 @@
+# One-click deploy on Render's free tier (simulated escrow demo only).
+# The owner connects their own Render account; no real money moves.
+services:
+  - type: web
+    name: agenttrust-demo
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: AGENTTRUST_API_KEYS
+        generateValue: true
+      - key: AGENTTRUST_RATE_LIMIT_PER_MINUTE
+        value: "60"

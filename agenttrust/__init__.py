@@ -31,6 +31,7 @@ from .rails import (
 )
 from .recorder import Event, FlightRecorder
 from .sdk import AgentTrustClient
+from .standards import export_aat_records, export_ap2_mandates, import_ap2_mandates
 from .service import AgentTrustService, Deal
 from .states import DealState
 from .verifier import VerificationResult, verify_deliverable
@@ -66,6 +67,9 @@ __all__ = [
     "VerificationResult",
     "X402Rail",
     "canonical_json",
+    "export_aat_records",
+    "export_ap2_mandates",
+    "import_ap2_mandates",
     "hash_file_bundle",
     "hash_object",
     "rubric_score",

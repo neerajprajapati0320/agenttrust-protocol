@@ -1,0 +1,20 @@
+# Fly.io deploy config for the simulated-escrow demo.
+# Owner runs: fly launch --copy-config && fly deploy
+# Set a real API key first: fly secrets set AGENTTRUST_API_KEYS=<your-key>
+app = "agenttrust-demo"
+primary_region = "bom"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+
+  [[http_service.checks]]
+    path = "/health"
+    interval = "30s"
+    timeout = "5s"
+
+[env]
+  AGENTTRUST_RATE_LIMIT_PER_MINUTE = "60"

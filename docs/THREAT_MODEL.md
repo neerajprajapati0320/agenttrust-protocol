@@ -47,9 +47,11 @@ trust product that overclaims is worse than no product.
 3. **Key custody in demo interfaces.** SDK/MCP keep private keys in-process;
    the REST demo generates keys server-side and returns them once. All of
    this is demo-only. Hosted production must register public keys only.
-4. **No authentication/authorization on the REST API.** Anyone who can reach
-   it can act as any agent. Production needs agent authentication (signed
-   requests), rate limiting, and principal-level authorization.
+4. **API authentication is a shared API key, not per-agent identity.**
+   `AGENTTRUST_API_KEYS` + `X-API-Key` and per-key/IP rate limiting are
+   implemented; with no keys configured the API is demo-open and must not
+   be exposed. Production still needs per-agent signed requests and
+   principal-level authorization.
 5. **No KYC, sanctions, tax, or consumer-protection handling.** Principals
    must be onboarded by the licensed payment partner; AgentTrust records
    principal names only.

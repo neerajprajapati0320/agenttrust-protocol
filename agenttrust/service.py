@@ -106,6 +106,9 @@ class AgentTrustService:
         self._recorders: dict[str, FlightRecorder] = {}
         self._test_bundles: dict[str, dict[str, str]] = {}
         self._idempotency: dict[str, tuple[str, dict]] = {}
+        # Replay protection: every accepted mandate nonce is remembered;
+        # the same signed mandate can never create a second deal.
+        self._seen_mandate_nonces: set[str] = set()
         self._lock = threading.RLock()
 
     # -- agents -----------------------------------------------------------
@@ -210,6 +213,7 @@ class AgentTrustService:
             )
             mandate.sign(buyer)
             mandate.sign(seller)
+            self._consume_mandate_nonce(mandate)
             if not mandate.verify_both(buyer.public_key_b64, seller.public_key_b64):
                 raise ValidationError("mandate signatures do not verify")
 
@@ -235,6 +239,50 @@ class AgentTrustService:
             return deal.to_dict()
 
         return self._idempotent(idempotency_key, "create_deal", _create)
+
+    def _consume_mandate_nonce(self, mandate: Mandate) -> None:
+        with self._lock:
+            if mandate.nonce in self._seen_mandate_nonces:
+                raise ValidationError(
+                    "mandate nonce already used: replayed mandate rejected"
+                )
+            self._seen_mandate_nonces.add(mandate.nonce)
+
+    def accept_signed_mandate(
+        self, mandate: Mandate, test_bundle: Mapping[str, str]
+    ) -> dict:
+        """Create a deal from an externally dual-signed mandate.
+
+        Forged/tampered signatures, an expired mandate, a test bundle
+        that does not match the signed bundle hash, or a replayed nonce
+        are all rejected before any deal exists.
+        """
+        buyer = self.get_agent(mandate.buyer_agent_id)
+        seller = self.get_agent(mandate.seller_agent_id)
+        if not mandate.verify_both(buyer.public_key_b64, seller.public_key_b64):
+            raise ValidationError("mandate signatures do not verify")
+        if mandate.is_expired():
+            raise ValidationError("mandate has expired")
+        if hash_file_bundle(dict(test_bundle)) != mandate.acceptance_bundle_hash:
+            raise ValidationError(
+                "test bundle does not match the signed acceptance_bundle_hash"
+            )
+        self._consume_mandate_nonce(mandate)
+        deal = Deal(deal_id=f"deal_{uuid.uuid4().hex}", mandate=mandate)
+        recorder = FlightRecorder(deal.deal_id)
+        recorder.append(
+            "deal_created", actor=buyer,
+            payload={"mandate_id": mandate.mandate_id,
+                     "mandate_hash": mandate.mandate_hash(),
+                     "amount_minor": mandate.amount_minor,
+                     "currency": mandate.currency, "simulated": True},
+            countersigners=[seller],
+        )
+        with self._lock:
+            self._deals[deal.deal_id] = deal
+            self._recorders[deal.deal_id] = recorder
+            self._test_bundles[deal.deal_id] = dict(test_bundle)
+        return deal.to_dict()
 
     def get_deal(self, deal_id: str) -> dict:
         return self._deal(deal_id).to_dict()
@@ -271,6 +319,8 @@ class AgentTrustService:
     ) -> dict:
         def _fund() -> dict:
             deal = self._deal(deal_id)
+            if deal.mandate.is_expired():
+                raise ValidationError("mandate has expired; cannot fund")
             buyer = self.get_agent(deal.mandate.buyer_agent_id)
             seller = self.get_agent(deal.mandate.seller_agent_id)
             assert_transition(deal.state, DealState.FUNDED)
@@ -336,6 +386,10 @@ class AgentTrustService:
             buyer = self.get_agent(deal.mandate.buyer_agent_id)
             if not files:
                 raise ValidationError("deliverable bundle is empty")
+            if deal.deliverable_hash is not None:
+                raise InvalidTransitionError(
+                    "deliverable already submitted; replayed submit rejected"
+                )
             if deal.state == DealState.FUNDED:
                 self._transition(deal, DealState.IN_PROGRESS, actor=seller,
                                  event_type="work_started")
