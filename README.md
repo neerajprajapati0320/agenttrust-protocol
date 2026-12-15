@@ -34,6 +34,17 @@ every step.
 >   disputes, and amounts above a configurable threshold require human
 >   approval before settlement.
 
+## Contents
+
+- [How it fits the ecosystem](#how-it-fits-the-ecosystem)
+- [Architecture](#architecture)
+- [Quickstart](#quickstart) — SDK, REST API, MCP server
+- [Deal lifecycle](#deal-lifecycle)
+- [Repository layout](#repository-layout)
+- [Documentation](#documentation) — including the [FAQ](docs/FAQ.md)
+- [Tests & CI](#tests--ci)
+- [Contributing & security](#contributing--security)
+
 ## How it fits the ecosystem
 
 AgentTrust does not compete with the emerging agent-payment standards; it
@@ -114,6 +125,7 @@ evidence = client.get_evidence(deal["deal_id"])        # audit bundle
 
 ```bash
 uvicorn agenttrust.api:app --reload
+# Interactive API docs: http://127.0.0.1:8000/docs
 # POST /agents, POST /deals, POST /deals/{id}/fund|submit|verify|dispute
 # GET  /deals/{id}, GET /deals/{id}/evidence, GET /health
 ```
@@ -167,6 +179,11 @@ docs/                architecture, protocol, threat model, roadmap
 - [docs/PROTOCOL.md](docs/PROTOCOL.md) — mandate schema, state machine, evidence format
 - [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) — what this does and does not protect against
 - [docs/ROADMAP.md](docs/ROADMAP.md) — from simulated MVP to licensed-partner production
+- [docs/FAQ.md](docs/FAQ.md) — real money, fund custody, AP2/x402/ERC-8004, disputes
+
+Shortcuts: `make install`, `make test`, `make demo`, `make quickstart`,
+`make api`, `make mcp`. A devcontainer is included for one-click setup in
+VS Code / GitHub Codespaces.
 
 ## Tests & CI
 
