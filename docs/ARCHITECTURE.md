@@ -67,25 +67,25 @@ sequenceDiagram
     participant B as Buyer agent
     participant T as AgentTrust service
     participant S as Seller agent
-    participant R as Rail (simulated / licensed PA)
+    participant R as Payment rail
 
-    B->>T: create deal (deliverables + acceptance tests)
-    Note over B,S: both sign the mandate;<br/>test-bundle hash is locked in
+    B->>T: create deal with deliverables and acceptance tests
+    Note over B,S: both sign the mandate, test hash locked in
     B->>T: fund deal
     T->>R: hold amount
     S->>T: submit deliverable files
-    T->>T: verify — run locked acceptance tests
+    T->>T: verify by running locked acceptance tests
     alt tests pass
-        T->>R: release signal + evidence
+        T->>R: release signal with evidence
         R-->>S: payment
     else tests fail
-        T->>R: refund signal + evidence
+        T->>R: refund signal with evidence
         R-->>B: refund
-    else partial / disputed
-        T->>T: rubric score (tests + timeliness)
-        T->>R: split signal + evidence
+    else partial or disputed
+        T->>T: rubric score from tests and timeliness
+        T->>R: split signal with evidence
     end
-    B->>T: get evidence bundle (audit anytime)
+    B->>T: get evidence bundle
 ```
 
 ## Components
