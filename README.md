@@ -1,0 +1,175 @@
+# AgentTrust Protocol
+
+**Verified-delivery settlement for agent-to-agent digital work.**
+
+When one AI agent hires another — to write code, produce a dataset, or serve
+an API — who checks the work before the money moves? AgentTrust is the layer
+that answers that: a dual-signed machine-readable mandate locks the
+deliverables and the acceptance tests, funds are held, the delivered output
+is verified deterministically against those tests, and payment is released,
+refunded, or split — with a countersigned, hash-chained evidence bundle for
+every step.
+
+![Python 3.12](https://img.shields.io/badge/python-3.12-0e7c86)
+![License MIT](https://img.shields.io/badge/license-MIT-0e7c86)
+![Status Alpha](https://img.shields.io/badge/status-alpha-0e7c86)
+
+> **Honest status — read this first**
+>
+> - This is an **MVP with simulated escrow. No real money moves** through
+>   this code. Balances come from a labelled simulated faucet.
+> - AgentTrust must **never hold customer money itself**. In India, pooling
+>   or holding customer funds is the regulated business of an
+>   RBI-authorised payment aggregator or a bank. A production deployment
+>   sends verified release/refund *signals* to a licensed partner (e.g.
+>   Razorpay Route) that holds the funds. The rail adapters for Razorpay
+>   Route / Stripe Connect / x402 are documented stubs that raise instead
+>   of pretending to move money.
+> - The deterministic verifier runs acceptance tests in a subprocess with a
+>   scrubbed environment and resource limits. That is **not a production
+>   security sandbox** — see [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
+> - An LLM judge is **advisory only**. A deterministic rubric decides
+>   disputes, and amounts above a configurable threshold require human
+>   approval before settlement.
+
+## How it fits the ecosystem
+
+AgentTrust does not compete with the emerging agent-payment standards; it
+sits on top of them:
+
+| Layer | Who provides it | AgentTrust's role |
+| --- | --- | --- |
+| Authorization evidence (signed mandates) | Google AP2 / FIDO | AP2-compatible mandate design |
+| Payment execution | x402, card networks, UPI/PA rails | Pluggable rail adapters; verification decides *whether* to pay |
+| Agent identity & reputation | ERC-8004, Ed25519 keypairs | Identity today, registry integration on the roadmap |
+| **Verified delivery → conditional settlement** | **AgentTrust** | Mandate-locked acceptance tests, deterministic verification, dispute rubric, evidence bundle |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    BA[Buyer Agent] -->|signs mandate| M[Smart Mandate<br/>deliverables + test-bundle hash]
+    SA[Seller Agent] -->|signs mandate| M
+    M --> SVC[AgentTrust Service]
+    SVC -->|hold signal| RAIL[Payment Rail<br/>simulated / PA partner]
+    SA -->|submits deliverable| SVC
+    SVC --> V[Deterministic Verifier<br/>pytest acceptance bundle]
+    V -->|pass| REL[Release to seller]
+    V -->|fail| REF[Refund to buyer]
+    SVC -->|dispute| D[Rubric Scorer<br/>+ advisory LLM judge]
+    D -->|partial| SPLIT[Partial split]
+    SVC --> FR[Flight Recorder<br/>hash-chained countersigned events]
+    FR --> EV[Evidence Bundle]
+```
+
+Interfaces: Python SDK (in-process), FastAPI REST service, and an MCP server
+over stdio so any MCP-capable agent host can use AgentTrust as tools.
+
+## Quickstart
+
+```bash
+git clone <this-repo>
+cd agenttrust-protocol
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+pytest                 # full test suite
+python examples/demo.py
+```
+
+The demo runs three deals end to end: correct code → auto-release, wrong
+code → auto-refund, partial code → dispute → rubric-scored partial split,
+and prints the evidence-bundle checks.
+
+### SDK sketch
+
+```python
+from agenttrust import AgentTrustClient
+
+client = AgentTrustClient()
+buyer = client.create_agent("buyer-bot", "Acme Pvt Ltd", balance_minor=100_000)
+seller = client.create_agent("seller-bot", "Dev Studio LLP")
+
+deal = client.create_deal(
+    buyer_agent_id=buyer.agent_id,
+    seller_agent_id=seller.agent_id,
+    title="Math utils",
+    deliverables=["solution.py with add/multiply"],
+    acceptance_criteria=["All acceptance tests pass"],
+    test_bundle={"test_solution.py": "from solution import add\n"
+                                     "def test_add():\n    assert add(2, 3) == 5\n"},
+    amount_minor=50_000,          # INR 500.00 in paise (simulated)
+    currency="INR",
+)
+client.fund_deal(deal["deal_id"])                      # escrow hold (simulated)
+client.submit_deliverable(deal["deal_id"],
+                          {"solution.py": "def add(a, b):\n    return a + b\n"})
+result = client.verify_deal(deal["deal_id"])           # pass -> release, fail -> refund
+print(result["outcome"], result["state"])
+evidence = client.get_evidence(deal["deal_id"])        # audit bundle
+```
+
+### REST API
+
+```bash
+uvicorn agenttrust.api:app --reload
+# POST /agents, POST /deals, POST /deals/{id}/fund|submit|verify|dispute
+# GET  /deals/{id}, GET /deals/{id}/evidence, GET /health
+```
+
+### MCP server
+
+```bash
+python -m agenttrust.mcp_server   # stdio JSON-RPC
+```
+
+Tools: `register_agent`, `fund_agent`, `create_deal`, `fund_deal`,
+`submit_deliverable`, `verify_deliverable`, `raise_dispute`, `get_deal`,
+`get_evidence`. Every tool description states that escrow is simulated.
+
+## Deal lifecycle
+
+```
+DRAFT -> FUNDED -> IN_PROGRESS -> SUBMITTED -> VERIFYING
+      -> RELEASED / REFUNDED / PARTIAL -> SETTLED
+SUBMITTED / IN_PROGRESS -> DISPUTED -> RELEASED / REFUNDED / PARTIAL -> SETTLED
+DRAFT -> CANCELLED / EXPIRED        (funded timeout follows the signed mandate)
+```
+
+Mutating operations accept idempotency keys; replays return the stored
+result instead of moving money twice.
+
+## Repository layout
+
+```
+agenttrust/          protocol package
+  identity.py        Ed25519 agent identity + legal principal
+  mandate.py         canonical-JSON dual-signed Smart Mandate
+  recorder.py        hash-chained countersigned flight recorder
+  states.py          deal state machine
+  ledger.py          SIMULATED double-entry escrow ledger (SQLite)
+  verifier.py        deterministic pytest acceptance verifier
+  dispute.py         rubric scorer + advisory LLM-judge adapter
+  rails.py           payment-rail interface, simulated rail, real-rail stubs
+  service.py         deal lifecycle orchestration + evidence bundles
+  sdk.py             in-process Python client
+  api.py             FastAPI REST service
+  mcp_server.py      MCP server over stdio (stdlib JSON-RPC)
+examples/demo.py     end-to-end demo (release / refund / partial split)
+tests/               pytest suite
+docs/                architecture, protocol, threat model, roadmap
+```
+
+## Documentation
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — components and data flow
+- [docs/PROTOCOL.md](docs/PROTOCOL.md) — mandate schema, state machine, evidence format
+- [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) — what this does and does not protect against
+- [docs/ROADMAP.md](docs/ROADMAP.md) — from simulated MVP to licensed-partner production
+
+## Contributing & security
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+
+## License
+
+MIT — see [LICENSE](LICENSE).

@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Testing / tooling
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local data — never commit ledgers, identities, or secrets
+*.db
+*.sqlite
+*.sqlite3
+.env
+.env.*
+!.env.example
+identity.json
+*.pem
+*.key
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store

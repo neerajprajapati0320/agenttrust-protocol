@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agenttrust-protocol"
+version = "0.1.0"
+description = "Verified-delivery settlement for agent-to-agent digital work: signed mandates, flight-recorder evidence, deterministic verification, simulated escrow."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Neeraj Prajapati" }]
+keywords = ["ai-agents", "escrow", "mcp", "verification", "agent-payments"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Libraries",
+]
+dependencies = [
+    "cryptography>=42",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    # The deterministic verifier runs acceptance bundles with pytest.
+    "pytest>=8",
+]
+
+[project.optional-dependencies]
+dev = ["httpx>=0.27"]
+
+[project.scripts]
+agenttrust-mcp = "agenttrust.mcp_server:main"
+
+[project.urls]
+Homepage = "https://github.com/"
+Documentation = "https://github.com/"
+
+[tool.setuptools.packages.find]
+include = ["agenttrust*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

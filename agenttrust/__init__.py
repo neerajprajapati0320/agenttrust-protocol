@@ -1,0 +1,72 @@
+"""AgentTrust Protocol — verified-delivery settlement for agent-to-agent
+digital work.
+
+MVP status: simulated escrow only. No real money moves through this
+package; real funds must be held by a licensed payment aggregator or bank.
+"""
+
+from .canonical import canonical_json, hash_file_bundle, hash_object
+from .dispute import Dispute, RubricCriterion, StubLLMJudge, rubric_score
+from .errors import (
+    AgentTrustError,
+    IdempotencyConflictError,
+    InsufficientFundsError,
+    InvalidTransitionError,
+    NotFoundError,
+    RailNotConfiguredError,
+    SignatureError,
+    ValidationError,
+)
+from .identity import AgentIdentity, verify_signature
+from .ledger import SimulatedLedger
+from .mandate import Mandate
+from .rails import (
+    PaymentRail,
+    RazorpayRouteRail,
+    SimulatedRail,
+    StripeConnectRail,
+    X402Rail,
+)
+from .recorder import Event, FlightRecorder
+from .sdk import AgentTrustClient
+from .service import AgentTrustService, Deal
+from .states import DealState
+from .verifier import VerificationResult, verify_deliverable
+
+__version__ = "0.1.0"
+
+__all__ = [
+    "AgentIdentity",
+    "AgentTrustClient",
+    "AgentTrustError",
+    "AgentTrustService",
+    "Deal",
+    "DealState",
+    "Dispute",
+    "Event",
+    "FlightRecorder",
+    "IdempotencyConflictError",
+    "InsufficientFundsError",
+    "InvalidTransitionError",
+    "Mandate",
+    "NotFoundError",
+    "PaymentRail",
+    "RailNotConfiguredError",
+    "RazorpayRouteRail",
+    "RubricCriterion",
+    "SignatureError",
+    "SimulatedLedger",
+    "SimulatedRail",
+    "StripeConnectRail",
+    "StubLLMJudge",
+    "ValidationError",
+    "VerificationResult",
+    "X402Rail",
+    "canonical_json",
+    "hash_file_bundle",
+    "hash_object",
+    "rubric_score",
+    "verify_deliverable",
+    "verify_signature",
+    "__version__",
+]
