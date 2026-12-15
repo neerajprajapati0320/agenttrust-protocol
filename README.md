@@ -180,6 +180,11 @@ docs/                architecture, protocol, threat model, roadmap
 - [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) — what this does and does not protect against
 - [docs/ROADMAP.md](docs/ROADMAP.md) — from simulated MVP to licensed-partner production
 - [docs/FAQ.md](docs/FAQ.md) — real money, fund custody, AP2/x402/ERC-8004, disputes
+- [docs/API.md](docs/API.md) — REST endpoints, parameters, examples, auth status
+- [docs/FOLDER_EXPLORER.md](docs/FOLDER_EXPLORER.md) — click-through folder/file guide
+  ([standalone HTML version](docs/folder-explorer.html))
+- [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) — branching, commits, PRs, review
+- [docs/HEALTH.md](docs/HEALTH.md) — build status, coverage, dependencies, known issues
 
 Shortcuts: `make install`, `make test`, `make demo`, `make quickstart`,
 `make api`, `make mcp`. A devcontainer is included for one-click setup in

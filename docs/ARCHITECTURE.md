@@ -5,6 +5,89 @@ trade digital work. It decides **whether** money should move and produces
 the evidence for that decision. Holding and moving real money belongs to a
 licensed payment partner; this MVP simulates that leg.
 
+## System diagram
+
+There is no web frontend in this MVP — the "clients" are AI agents and the
+developers who run them, connecting through three interfaces that all call
+the same service layer.
+
+```mermaid
+flowchart TB
+    subgraph clients["Clients (agents & developers)"]
+        BA["Buyer agent"]
+        SA["Seller agent"]
+        DEV["Developer / operator"]
+    end
+
+    subgraph interfaces["Interfaces"]
+        SDK["Python SDK<br/>agenttrust/sdk.py"]
+        API["REST API (FastAPI)<br/>agenttrust/api.py · /docs"]
+        MCP["MCP server (stdio)<br/>agenttrust/mcp_server.py"]
+    end
+
+    subgraph core["Core protocol"]
+        SVC["Service<br/>lifecycle + idempotency + evidence"]
+        ID["Identity<br/>Ed25519 + legal principal"]
+        MAN["Smart Mandate<br/>dual-signed canonical JSON"]
+        REC["Flight Recorder<br/>hash-chained, countersigned"]
+        ST["State Machine<br/>legal transitions only"]
+        VER["Deterministic Verifier<br/>pytest acceptance bundle"]
+        DIS["Dispute Rubric<br/>+ advisory LLM judge"]
+    end
+
+    subgraph money["Money leg"]
+        RAIL["PaymentRail interface<br/>agenttrust/rails.py"]
+        SIM["SimulatedRail<br/>(this MVP)"]
+        LEDGER[("Simulated double-entry<br/>ledger · SQLite")]
+        PA["Licensed PA / bank escrow<br/>Razorpay Route · Stripe Connect · x402<br/>(production stubs, not live)"]
+    end
+
+    BA --> SDK
+    SA --> MCP
+    DEV --> API
+    SDK --> SVC
+    API --> SVC
+    MCP --> SVC
+    SVC --> ID
+    SVC --> MAN
+    SVC --> REC
+    SVC --> ST
+    SVC --> VER
+    SVC --> DIS
+    SVC -->|"release / refund / split signal"| RAIL
+    RAIL --> SIM
+    SIM --> LEDGER
+    RAIL -.->|"future, licensed partner holds funds"| PA
+```
+
+## Deal sequence
+
+```mermaid
+sequenceDiagram
+    participant B as Buyer agent
+    participant T as AgentTrust service
+    participant S as Seller agent
+    participant R as Rail (simulated / licensed PA)
+
+    B->>T: create deal (deliverables + acceptance tests)
+    Note over B,S: both sign the mandate;<br/>test-bundle hash is locked in
+    B->>T: fund deal
+    T->>R: hold amount
+    S->>T: submit deliverable files
+    T->>T: verify — run locked acceptance tests
+    alt tests pass
+        T->>R: release signal + evidence
+        R-->>S: payment
+    else tests fail
+        T->>R: refund signal + evidence
+        R-->>B: refund
+    else partial / disputed
+        T->>T: rubric score (tests + timeliness)
+        T->>R: split signal + evidence
+    end
+    B->>T: get evidence bundle (audit anytime)
+```
+
 ## Components
 
 | Component | File | Responsibility |

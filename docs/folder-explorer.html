@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentTrust Protocol — Folder Explorer</title>
+<style>
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f7f9fa;color:#17323a}
+  header{background:#0e7c86;color:#fff;padding:20px 24px}
+  header h1{margin:0;font-size:22px} header p{margin:6px 0 0;opacity:.92;font-size:14px}
+  main{display:flex;gap:16px;max-width:1100px;margin:20px auto;padding:0 16px;flex-wrap:wrap}
+  #tree{flex:1 1 340px;background:#fff;border:1px solid #dbe5e8;border-radius:12px;padding:14px}
+  #detail{flex:2 1 420px;background:#fff;border:1px solid #dbe5e8;border-radius:12px;padding:20px;min-height:300px}
+  .node{cursor:pointer;padding:5px 8px;border-radius:6px;font-size:14px;white-space:nowrap}
+  .node:hover{background:#eef6f7}.node.sel{background:#0e7c86;color:#fff}
+  .kids{margin-left:18px;border-left:1px dashed #c9d8dc;padding-left:6px}
+  .folder{font-weight:600}
+  #detail h2{margin-top:0;font-size:19px}#detail code{background:#eef6f7;padding:1px 5px;border-radius:4px}
+  .tag{display:inline-block;background:#e6f3f4;color:#0b5a61;border-radius:999px;padding:2px 10px;font-size:12px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<header><h1>AgentTrust Protocol — Folder Explorer</h1>
+<p>Click any folder or file to see its purpose. Simulated-escrow MVP — no real money moves.</p></header>
+<main><div id="tree"></div><div id="detail"></div></main>
+<script>
+const T=[
+ {n:"agenttrust/",t:"folder",d:"The protocol package — identity, mandate, recorder, ledger, verifier, dispute, rails, service, and the three interfaces.",c:[
+  {n:"identity.py",d:"Ed25519 agent identity. Every agent records a legal principal (the human/company liable for its deals); save/load includes tamper checks."},
+  {n:"mandate.py",d:"The Smart Mandate: canonical-JSON contract — deliverables, acceptance criteria, test-bundle hash, amount in integer minor units, deadline, dispute window, nonce, expiry. Dual-signed; tampering invalidates both signatures."},
+  {n:"recorder.py",d:"Flight recorder: append-only hash-chained event log per deal, bilaterally countersigned, exportable as an evidence bundle."},
+  {n:"states.py",d:"Deal state machine: DRAFT → FUNDED → IN_PROGRESS → SUBMITTED → VERIFYING → RELEASED / REFUNDED / PARTIAL → SETTLED, plus DISPUTED, EXPIRED, CANCELLED."},
+  {n:"ledger.py",d:"Simulated double-entry escrow ledger (SQLite). Movements sum to zero, cite deal id + event hash, never drive a non-faucet account negative."},
+  {n:"verifier.py",d:"Deterministic verifier: runs the mandate-locked pytest acceptance bundle in a subprocess (scrubbed env, timeout, resource limits). Zero tests never counts as a pass. Not a production sandbox."},
+  {n:"dispute.py",d:"Dispute rubric: 0.8 test-pass fraction + 0.2 timeliness → release, refund, or partial split. LLM judge advisory-only; large settlements need human approval."},
+  {n:"rails.py",d:"Payment-rail interface. SimulatedRail works; Razorpay Route / Stripe Connect / x402 are documented stubs that raise until a licensed partner lands."},
+  {n:"service.py",d:"Orchestration: deal lifecycle, idempotency keys, evidence-bundle export. All interfaces call this layer."},
+  {n:"sdk.py",d:"In-process Python client (AgentTrustClient)."},
+  {n:"api.py",d:"FastAPI REST service. Interactive OpenAPI docs at /docs. No auth yet — local demo only."},
+  {n:"mcp_server.py",d:"MCP server over stdio JSON-RPC — nine tools so agent frameworks can create, fund, submit, verify, dispute, and audit deals."},
+  {n:"canonical.py",d:"Canonical JSON encoding for everything signed or hashed (sorted keys, no whitespace)."},
+  {n:"errors.py",d:"Typed error hierarchy mapped to HTTP status codes by the API."}]},
+ {n:"examples/",t:"folder",d:"Runnable demos proving release, refund, and partial split.",c:[
+  {n:"demo.py",d:"Three deals end to end with evidence-bundle checks printed."},
+  {n:"sdk_quickstart.py",d:"Minimal one-deal SDK example from the README."}]},
+ {n:"tests/",t:"folder",d:"61-test pytest suite, one file per area (identity/mandate, recorder/states, ledger, verifier, service/dispute, API, MCP). CI runs it on every push."},
+ {n:"docs/",t:"folder",d:"Architecture, protocol, API, threat model, roadmap, FAQ, development workflow, health dashboard, and this explorer.",c:[
+  {n:"ARCHITECTURE.md",d:"System + sequence diagrams, components, data flow, design decisions."},
+  {n:"PROTOCOL.md",d:"Mandate schema, state machine, evidence format."},
+  {n:"API.md",d:"REST endpoints, parameters, request/response examples, authentication status."},
+  {n:"THREAT_MODEL.md",d:"What this does and does not protect against — read before deploying."},
+  {n:"ROADMAP.md",d:"From simulated MVP to licensed-partner production."},
+  {n:"FAQ.md",d:"Real money, fund custody, AP2/x402/ERC-8004, disputes."},
+  {n:"DEVELOPMENT.md",d:"Branching, commits, pull requests, issues, review process."},
+  {n:"HEALTH.md",d:"Build status, test coverage, dependencies, known issues."}]},
+ {n:".github/",t:"folder",d:"CI workflow plus issue and pull-request templates.",c:[
+  {n:"workflows/ci.yml",d:"Installs the package and runs the test suite on every push and PR."},
+  {n:"ISSUE_TEMPLATE/",d:"Bug-report and feature-request forms."},
+  {n:"PULL_REQUEST_TEMPLATE.md",d:"PR checklist: tests, docs, no secrets, no real-money claims."}]},
+ {n:"README.md",d:"Overview, honest status, quickstart (SDK/API/MCP), architecture, layout, tests & CI, license."},
+ {n:"CHANGELOG.md",d:"Notable changes per release (Keep a Changelog format)."},
+ {n:"CONTRIBUTING.md",d:"Ground rules, dev setup, pull-request expectations."},
+ {n:"CODE_OF_CONDUCT.md",d:"Community rules for issues, PRs, and discussions."},
+ {n:"SECURITY.md",d:"Private vulnerability reporting process and known limitations."},
+ {n:"LICENSE",d:"MIT — use, modify, distribute, including commercially, with attribution."},
+ {n:".env.example",d:"Environment variables with sample values, no secrets. The MVP needs none; only AGENTTRUST_DB is read."},
+ {n:"pyproject.toml",d:"Package metadata, dependencies (cryptography, fastapi, uvicorn, pytest), entry points."},
+ {n:"Makefile",d:"Shortcuts: make install / test / demo / quickstart / api / mcp."},
+ {n:"Dockerfile",d:"Container image for the API service."},
+ {n:".devcontainer/",t:"folder",d:"One-click VS Code / GitHub Codespaces setup: installs deps and runs tests."},
+ {n:".gitignore",d:"Blocks secrets, ledgers (*.db), identity files, and .env from ever being committed."}
+];
+const tree=document.getElementById('tree'),detail=document.getElementById('detail');
+function show(node,el){
+  document.querySelectorAll('.node').forEach(x=>x.classList.remove('sel'));
+  if(el)el.classList.add('sel');
+  detail.innerHTML='<span class="tag">'+(node.t==='folder'?'Folder':'File')+'</span><h2><code>'+node.n+'</code></h2><p>'+node.d+'</p>';
+}
+function render(nodes,parent){
+  nodes.forEach(node=>{
+    const el=document.createElement('div');
+    el.className='node'+(node.t==='folder'?' folder':'');
+    el.textContent=(node.t==='folder'?'▸ ':'· ')+node.n;
+    el.onclick=e=>{e.stopPropagation();show(node,el);
+      if(node.c){const k=el.nextSibling;if(k&&k.className==='kids'){k.style.display=k.style.display==='none'?'block':'none';el.textContent=(k.style.display==='none'?'▸ ':'▾ ')+node.n;}}};
+    parent.appendChild(el);
+    if(node.c){const kids=document.createElement('div');kids.className='kids';kids.style.display='none';parent.appendChild(kids);render(node.c,kids);}
+  });
+}
+render(T,tree);
+detail.innerHTML='<h2>Welcome</h2><p>Pick a folder or file on the left. Start with <code>agenttrust/</code> for the protocol core, <code>examples/demo.py</code> to see it run, and <code>docs/THREAT_MODEL.md</code> before deploying anything.</p>';
+</script>
+</body>
+</html>
