@@ -24,6 +24,8 @@ dependencies = [
     "uvicorn>=0.29",
     # The deterministic verifier runs acceptance bundles with pytest.
     "pytest>=8",
+    # Razorpay/x402 sandbox adapters (keys only from environment).
+    "httpx>=0.27",
 ]
 
 [project.optional-dependencies]

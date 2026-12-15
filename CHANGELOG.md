@@ -8,6 +8,18 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Razorpay Route sandbox adapter (`agenttrust/rails_razorpay.py`): real
+  API structure, keys only from environment, live keys refused without
+  explicit opt-in, webhook HMAC verification, idempotency headers.
+  Needs the owner's test keys + Route-enabled test account to run live.
+- x402 testnet client (`agenttrust/rails_x402.py`): payment
+  requirements builder + facilitator verify/settle; signing requires an
+  external wallet (raw keys are never accepted).
+- ERC-8004 registry interface with in-memory mock
+  (`agenttrust/erc8004.py`); on-chain calls need wallet/RPC/gas.
+- Blog post draft, security-review preparation doc and outreach
+  template (docs/blog/, docs/SECURITY_REVIEW_PREP.md).
+
 - Standards alignment: Agent Audit Trail (IETF draft) record export and
   AP2-shaped mandate export/import, with exact field mapping and
   non-claims in docs/STANDARDS.md.
