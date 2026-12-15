@@ -16,13 +16,13 @@ go-ahead. The repository remains private meanwhile.
 | Check | Status | Detail |
 | --- | --- | --- |
 | Documentation | Ready | architecture, API, FAQ, workflow, health, folder explorer |
-| Security Scan | Issues found | no secrets, but commit author email is personal — rewrite to GitHub noreply before publishing |
+| Security Scan | Ready | full-history secret scan passed |
 | License | Ready | MIT LICENSE file + pyproject metadata |
-| Git History | Ready | 5 commits, all branches/tags scanned, no leaked secrets |
+| Git History | Ready | 9 commits, all branches/tags scanned, no leaked secrets |
 | Dependencies | Ready | declared in pyproject.toml; audit + licenses in docs/HEALTH.md |
 | README | Ready | overview, quickstart, architecture, layout |
 | Installation Guide | Ready | venv + pip install steps, .env.example, Makefile, devcontainer |
 | Contributing & Security policy | Ready | CONTRIBUTING.md, SECURITY.md, CODE_OF_CONDUCT.md, templates |
 | Tests & CI | Ready | CI + Security Scan workflows on every push/PR |
 
-**Publish: BLOCKED — fix the checks above first**
+**Publish: READY (owner approval still required)**
