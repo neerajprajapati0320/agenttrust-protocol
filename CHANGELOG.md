@@ -1,0 +1,50 @@
+# Changelog
+
+All notable changes to AgentTrust Protocol are documented here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Public-repository checklist items: this changelog, `.env.example`, and a
+  Tests & CI section with a CI status badge in the README.
+
+## [0.1.0] - 2026-12-15
+
+Initial MVP release. **Simulated escrow only — no real money moves through
+this code.** Real-money settlement requires a licensed payment-aggregator or
+bank partner (see [docs/ROADMAP.md](docs/ROADMAP.md)).
+
+### Added
+
+- Ed25519 agent identity with a named legal principal, signing/verification,
+  and save/load tamper checks.
+- Canonical-JSON Smart Mandate: dual signatures, deliverables, acceptance
+  criteria, acceptance-test bundle hash, amount in integer minor units,
+  deadline, dispute window, timeout default, nonce and expiry.
+- Append-only hash-chained flight recorder with bilateral countersigned
+  receipts, chain verification, and an exportable evidence bundle.
+- Deal state machine (`DRAFT → FUNDED → IN_PROGRESS → SUBMITTED → VERIFYING →
+  RELEASED / REFUNDED / PARTIAL → SETTLED`, plus `DISPUTED`, `EXPIRED`,
+  `CANCELLED`) with idempotency keys and conflict detection.
+- Simulated double-entry escrow ledger (SQLite): fund, hold, release, refund
+  and partial split; movements sum to zero; non-faucet accounts cannot go
+  negative.
+- Deterministic verifier: runs pytest acceptance bundles in a subprocess with
+  a scrubbed environment, timeout, and resource limits. Zero tests never
+  counts as a pass. Not a production sandbox — see
+  [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
+- Dispute system: deterministic rubric (test-pass fraction + timeliness),
+  full release / full refund / partial split, advisory-only LLM-judge
+  interface, and a human-approval gate above a configurable threshold.
+- Payment-rail abstraction: working `SimulatedRail`; documented stubs for
+  Razorpay Route, Stripe Connect and x402 that raise honestly (no real API
+  calls, no keys).
+- In-process Python SDK, FastAPI REST service, and an MCP server over stdio
+  JSON-RPC with nine tools.
+- End-to-end demo (`examples/demo.py`) covering release, refund and partial
+  split; 61-test pytest suite; GitHub Actions CI; Dockerfile.
+- Documentation: architecture, protocol, threat model, roadmap, contributing
+  guide, security policy, MIT license.

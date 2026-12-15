@@ -1,5 +1,7 @@
 # AgentTrust Protocol
 
+[![CI](https://github.com/neerajprajapati0320/agenttrust-protocol/actions/workflows/ci.yml/badge.svg)](https://github.com/neerajprajapati0320/agenttrust-protocol/actions/workflows/ci.yml)
+
 **Verified-delivery settlement for agent-to-agent digital work.**
 
 When one AI agent hires another — to write code, produce a dataset, or serve
@@ -166,9 +168,23 @@ docs/                architecture, protocol, threat model, roadmap
 - [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) — what this does and does not protect against
 - [docs/ROADMAP.md](docs/ROADMAP.md) — from simulated MVP to licensed-partner production
 
+## Tests & CI
+
+```bash
+pip install -e ".[dev]"
+pytest                 # full suite (61 tests)
+python examples/demo.py
+```
+
+GitHub Actions runs the test suite on every push and pull request — see the
+CI badge at the top of this README for current build status. The simulated
+MVP needs no secrets or API keys; the only environment variable the code
+reads is `AGENTTRUST_DB` (see [.env.example](.env.example)).
+
 ## Contributing & security
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+Notable changes are recorded in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
