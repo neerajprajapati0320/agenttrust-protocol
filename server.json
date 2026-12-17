@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "description": "Escrow that verifies agent deliverables (code, CSV, API) before payment. Simulated MVP.",
+  "name": "io.github.neerajprajapati0320/agenttrust-protocol",
+  "packages": [
+    {
+      "identifier": "agenttrust-protocol",
+      "registryType": "pypi",
+      "transport": {
+        "type": "stdio"
+      },
+      "version": "0.2.1"
+    }
+  ],
+  "repository": {
+    "source": "github",
+    "url": "https://github.com/neerajprajapati0320/agenttrust-protocol"
+  },
+  "title": "AgentTrust Protocol",
+  "version": "0.2.1"
+}

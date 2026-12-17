@@ -29,7 +29,7 @@ from .errors import AgentTrustError
 from .service import AgentTrustService
 
 PROTOCOL_VERSION = "2024-11-05"
-SERVER_INFO = {"name": "agenttrust", "version": "0.1.0"}
+SERVER_INFO = {"name": "agenttrust", "version": "0.2.1"}
 
 _SIM = "SIMULATED escrow: no real money moves."
 

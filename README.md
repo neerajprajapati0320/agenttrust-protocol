@@ -1,5 +1,7 @@
 # AgentTrust Protocol
 
+<!-- mcp-name: io.github.neerajprajapati0320/agenttrust-protocol -->
+
 [![CI](https://github.com/neerajprajapati0320/agenttrust-protocol/actions/workflows/ci.yml/badge.svg)](https://github.com/neerajprajapati0320/agenttrust-protocol/actions/workflows/ci.yml)
 
 **Verified-delivery settlement for agent-to-agent digital work.**

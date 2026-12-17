@@ -56,7 +56,7 @@ invalid state transition / insufficient funds / idempotency conflict,
 GET /health
 ```
 ```json
-{"status": "ok", "simulated": true, "version": "0.1.0"}
+{"status": "ok", "simulated": true, "version": "0.2.1"}
 ```
 
 ### Create agents

@@ -50,7 +50,7 @@ def test_health(api):
     response = api.get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok", "simulated": True,
-                               "version": "0.1.0", "auth": "demo-open"}
+                               "version": "0.2.1", "auth": "demo-open"}
 
 
 def test_full_flow_release(api):

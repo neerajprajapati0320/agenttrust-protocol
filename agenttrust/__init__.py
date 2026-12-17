@@ -37,7 +37,7 @@ from .service import AgentTrustService, Deal
 from .states import DealState
 from .verifier import VerificationResult, verify_deliverable
 
-__version__ = "0.1.0"
+__version__ = "0.2.1"
 
 __all__ = [
     "AgentIdentity",

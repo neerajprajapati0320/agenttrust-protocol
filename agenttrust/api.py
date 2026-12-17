@@ -99,7 +99,7 @@ def create_app(service: Optional[AgentTrustService] = None) -> FastAPI:
     svc = service or AgentTrustService()
     app = FastAPI(
         title="AgentTrust Protocol (simulated escrow MVP)",
-        version="0.1.0",
+        version="0.2.1",
         description=(
             "Verified-delivery settlement for agent-to-agent digital work. "
             "SIMULATED escrow: no real money moves through this service."
@@ -141,7 +141,7 @@ def create_app(service: Optional[AgentTrustService] = None) -> FastAPI:
 
     @app.get("/health")
     def health() -> dict:
-        return {"status": "ok", "simulated": True, "version": "0.1.0",
+        return {"status": "ok", "simulated": True, "version": "0.2.1",
                 "auth": app.state.auth_mode}
 
     @app.post("/agents", status_code=201)

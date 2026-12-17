@@ -62,7 +62,7 @@ def export_aat_records(bundle: dict) -> list[dict]:
                 ),
                 "authority_ref": bundle.get("mandate", {}).get("mandate_id"),
             },
-            "agent_version": "0.1.0",
+            "agent_version": "0.2.1",
             "session_id": str(
                 uuid.uuid5(uuid.NAMESPACE_URL, bundle["deal_id"])
             ),
