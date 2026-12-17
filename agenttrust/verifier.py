@@ -404,6 +404,14 @@ def verify_deliverable(
         raise ValidationError("deliverable bundle is empty")
     if not test_files:
         raise ValidationError("acceptance test bundle is empty")
+    # Data deals: an acceptance.json bundle selects the CSV or
+    # API-response verifier (see data_verifiers.py). No deliverable
+    # code runs and no network call is made for those.
+    from .data_verifiers import parse_acceptance_spec, verify_data_deliverable
+
+    spec = parse_acceptance_spec(test_files)
+    if spec is not None:
+        return verify_data_deliverable(deliverable_files, spec, test_files)
     chosen = resolve_backend(backend)
     if chosen == "docker":
         try:

@@ -8,6 +8,15 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- CSV data verifier and API-response verifier
+  (`agenttrust/data_verifiers.py`): mandate-locked `acceptance.json`
+  rules — CSV column schema/types, row-count range, null/unique/range/
+  allowed/pattern checks; JSON status/header/field rules with dotted
+  paths. Per-rule checks give partial scores for the dispute rubric;
+  malformed/oversized deliverables fail safely. SDK helpers
+  `csv_acceptance_bundle` / `api_acceptance_bundle`, example
+  `examples/data_deal.py`, benchmark extended to 30 deals.
+
 - Razorpay Route sandbox adapter (`agenttrust/rails_razorpay.py`): real
   API structure, keys only from environment, live keys refused without
   explicit opt-in, webhook HMAC verification, idempotency headers.

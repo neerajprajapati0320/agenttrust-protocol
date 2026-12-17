@@ -192,6 +192,25 @@ Tools: `register_agent`, `fund_agent`, `create_deal`, `fund_deal`,
 `submit_deliverable`, `verify_deliverable`, `raise_dispute`, `get_deal`,
 `get_evidence`. Every tool description states that escrow is simulated.
 
+## Verifiers: code, CSV data, API responses
+
+The acceptance bundle locked into the mandate decides how a deliverable
+is judged:
+
+- **Code** — pytest acceptance tests, run in the subprocess or Docker
+  sandbox backend.
+- **CSV data** — an `acceptance.json` bundle built with
+  `csv_acceptance_bundle({...})`: column schema and types, row-count
+  range, null/unique/range/allowed/pattern rules per column.
+- **API response** — `api_acceptance_bundle({...})`: expected status,
+  headers, and field rules (dotted paths, types, ranges, lengths)
+  checked against the delivered JSON. No network call is made; the
+  seller delivers the captured response and the rules judge it.
+
+Every rule is one check, so partial deliverables get a partial score
+for the dispute rubric. Malformed or oversized deliverables fail checks
+instead of raising. Runnable example: `examples/data_deal.py`.
+
 ## Deal lifecycle
 
 ```
@@ -214,6 +233,7 @@ agenttrust/          protocol package
   states.py          deal state machine
   ledger.py          SIMULATED double-entry escrow ledger (SQLite)
   verifier.py        deterministic pytest acceptance verifier
+  data_verifiers.py  CSV + API-response acceptance verifiers
   dispute.py         rubric scorer + advisory LLM-judge adapter
   rails.py           payment-rail interface, simulated rail, real-rail stubs
   service.py         deal lifecycle orchestration + evidence bundles

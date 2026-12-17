@@ -1,4 +1,4 @@
-"""Benchmark: 24 sample deals through the full lifecycle.
+"""Benchmark: 30 sample deals (24 code + 6 data) through the full lifecycle.
 
 Run:  python scripts/benchmark.py
 Simulated escrow only. Prints verifier accuracy (did pass/fail match the
@@ -13,7 +13,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from agenttrust import AgentTrustClient  # noqa: E402
+from agenttrust import (  # noqa: E402
+    AgentTrustClient,
+    api_acceptance_bundle,
+    csv_acceptance_bundle,
+)
 
 TESTS = {
     "test_solution.py": (
@@ -60,6 +64,33 @@ CASES = (
     + [("correct-but-disputed", GOOD, True, "dispute")] * 2
 )
 
+CSV_BUNDLE = csv_acceptance_bundle({
+    "file": "sales.csv", "min_rows": 2,
+    "columns": {"city": {"type": "string", "nullable": False},
+                "amount": {"type": "float", "min": 0, "nullable": False}}})
+API_BUNDLE = api_acceptance_bundle({
+    "file": "response.json", "status": 200,
+    "fields": {"data.id": {"type": "int"},
+               "data.items": {"type": "array", "min_length": 1}}})
+# (label, bundle, deliverable, ground-truth should-pass, route)
+DATA_CASES = [
+    ("csv-correct", CSV_BUNDLE,
+     {"sales.csv": "city,amount\nMumbai,10\nDelhi,20\n"}, True, "verify"),
+    ("csv-wrong", CSV_BUNDLE,
+     {"sales.csv": "city,amount\nMumbai,-5\nDelhi,abc\n"}, False, "verify"),
+    ("csv-partial", CSV_BUNDLE,
+     {"sales.csv": "city,amount\nMumbai,-5\nDelhi,20\n"}, False, "dispute"),
+    ("api-correct", API_BUNDLE,
+     {"response.json": '{"status": 200, "body": {"data": '
+      '{"id": 1, "items": [1]}}}'}, True, "verify"),
+    ("api-wrong", API_BUNDLE,
+     {"response.json": '{"status": 500, "body": {"data": '
+      '{"items": []}}}'}, False, "verify"),
+    ("api-partial", API_BUNDLE,
+     {"response.json": '{"status": 200, "body": {"data": '
+      '{"id": 1, "items": []}}}'}, False, "dispute"),
+]
+
 
 def main() -> None:
     client = AgentTrustClient()
@@ -67,12 +98,14 @@ def main() -> None:
                                 balance_minor=10_000_000)
     seller = client.create_agent("seller-bot", "Dev Studio LLP")
     rows = []
-    for i, (label, deliverable, should_pass, route) in enumerate(CASES):
+    all_cases = [(label, TESTS, d, sp, r) for label, d, sp, r in CASES]
+    all_cases += DATA_CASES
+    for i, (label, bundle, deliverable, should_pass, route) in enumerate(all_cases):
         deal = client.create_deal(
             buyer_agent_id=buyer.agent_id, seller_agent_id=seller.agent_id,
             title=f"benchmark-{i}-{label}", deliverables=["solution.py"],
             acceptance_criteria=["all acceptance tests pass"],
-            test_bundle=TESTS, amount_minor=50_000, currency="INR",
+            test_bundle=bundle, amount_minor=50_000, currency="INR",
         )
         deal_id = deal["deal_id"]
         client.fund_deal(deal_id)

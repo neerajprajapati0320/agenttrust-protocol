@@ -96,7 +96,13 @@ POST /deals
 ```
 
 The test bundle's SHA-256 is locked into the dual-signed mandate — neither
-side can swap tests or terms afterwards. Optional fields: `deadline`
+side can swap tests or terms afterwards. For data deliverables the bundle
+is a single `acceptance.json` instead of pytest files:
+`{"acceptance.json": "{\"verifier\": \"csv\", \"columns\": {...}}"}` for a
+CSV dataset, or `"verifier": "api_response"` with `status`/`fields` rules
+for a delivered JSON response. Verification then runs the CSV/API rule
+checks (no code execution, no network call) with the same
+pass/fail/partial-score outcome. Optional fields: `deadline`
 (ISO-8601), `dispute_window_hours`, `timeout_default`
 (`refund`/`release`), `idempotency_key`.
 

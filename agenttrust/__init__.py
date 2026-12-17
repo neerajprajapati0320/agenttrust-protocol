@@ -6,6 +6,7 @@ package; real funds must be held by a licensed payment aggregator or bank.
 """
 
 from .canonical import canonical_json, hash_file_bundle, hash_object
+from .data_verifiers import api_acceptance_bundle, csv_acceptance_bundle
 from .evidence import verify_evidence_bundle
 from .dispute import Dispute, RubricCriterion, StubLLMJudge, rubric_score
 from .errors import (
@@ -64,6 +65,8 @@ __all__ = [
     "StubLLMJudge",
     "ValidationError",
     "VerifierBackendError",
+    "api_acceptance_bundle",
+    "csv_acceptance_bundle",
     "VerificationResult",
     "X402Rail",
     "canonical_json",
