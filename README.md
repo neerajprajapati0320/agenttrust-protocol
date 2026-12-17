@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/logo.png" alt="AgentTrust Protocol logo" width="160"></p>
+
 # AgentTrust Protocol
 
 <!-- mcp-name: io.github.neerajprajapati0320/agenttrust-protocol -->
