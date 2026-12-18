@@ -164,11 +164,14 @@ print(result["outcome"], result["state"])
 evidence = client.get_evidence(deal["deal_id"])        # audit bundle
 ```
 
-### Hosted demo (deploy your own, free tier)
+### Hosted demo
 
-No public hosted instance yet — deploying needs the repo owner's own
-hosting account. One click on Render's free tier (simulated escrow only,
-API key auto-generated):
+**Live demo:** https://agenttrust-demo-h3nq.onrender.com/health
+(simulated escrow only; free tier, so the first request after idle
+time can take ~50 seconds to wake).
+
+Deploy your own in one click on Render's free tier (simulated escrow
+only, API key auto-generated):
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/neerajprajapati0320/agenttrust-protocol)
 
