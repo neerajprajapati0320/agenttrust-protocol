@@ -4,7 +4,7 @@
   "name": "io.github.neerajprajapati0320/agenttrust-protocol",
   "packages": [
     {
-      "identifier": "agenttrust-protocol",
+      "identifier": "agenttrust-protocol-mcp",
       "registryType": "pypi",
       "transport": {
         "type": "stdio"

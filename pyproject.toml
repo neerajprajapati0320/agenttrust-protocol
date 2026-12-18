@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "agenttrust-protocol"
+name = "agenttrust-protocol-mcp"
 version = "0.2.1"
 description = "Verified-delivery settlement for agent-to-agent digital work: signed mandates, flight-recorder evidence, deterministic verification, simulated escrow."
 readme = "README.md"
